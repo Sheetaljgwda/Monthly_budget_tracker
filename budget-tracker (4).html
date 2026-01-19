@@ -1,0 +1,1107 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Family Budget Tracker</title>
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        body {
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+            background: linear-gradient(135deg, #0a1929 0%, #1a2332 100%);
+            min-height: 100vh;
+            padding: 20px;
+        }
+
+        .container {
+            max-width: 1200px;
+            margin: 0 auto;
+            background: #1e2a38;
+            border-radius: 20px;
+            box-shadow: 0 20px 60px rgba(0,0,0,0.5);
+            overflow: hidden;
+        }
+
+        .header {
+            background: linear-gradient(135deg, #0d47a1 0%, #1565c0 100%);
+            color: white;
+            padding: 30px;
+            text-align: center;
+        }
+
+        .header h1 {
+            font-size: 2.5em;
+            margin-bottom: 10px;
+        }
+
+        .tabs {
+            display: flex;
+            background: #15202b;
+            border-bottom: 2px solid #2c3e50;
+        }
+
+        .tab {
+            flex: 1;
+            padding: 20px;
+            text-align: center;
+            background: #15202b;
+            border: none;
+            cursor: pointer;
+            font-size: 1.1em;
+            font-weight: 600;
+            color: #8899a6;
+            transition: all 0.3s;
+        }
+
+        .tab:hover {
+            background: #1a2734;
+            color: #64b5f6;
+        }
+
+        .tab.active {
+            background: #1e2a38;
+            color: #42a5f5;
+            border-bottom: 3px solid #1e88e5;
+        }
+
+        .tab-content {
+            display: none;
+            padding: 30px;
+            background: #1e2a38;
+            color: #e1e8ed;
+        }
+
+        .tab-content.active {
+            display: block;
+        }
+
+        .input-group {
+            margin-bottom: 20px;
+        }
+
+        .input-group label {
+            display: block;
+            margin-bottom: 8px;
+            font-weight: 600;
+            color: #e1e8ed;
+        }
+
+        .input-group input, .input-group select {
+            width: 100%;
+            padding: 12px;
+            border: 2px solid #2c3e50;
+            border-radius: 8px;
+            font-size: 1em;
+            transition: border 0.3s;
+            background: #15202b;
+            color: #e1e8ed;
+        }
+
+        .input-group input:focus, .input-group select:focus {
+            outline: none;
+            border-color: #1e88e5;
+            background: #1a2734;
+        }
+
+        .btn {
+            background: linear-gradient(135deg, #0d47a1 0%, #1565c0 100%);
+            color: white;
+            padding: 12px 30px;
+            border: none;
+            border-radius: 8px;
+            font-size: 1em;
+            font-weight: 600;
+            cursor: pointer;
+            transition: transform 0.2s, box-shadow 0.2s;
+        }
+
+        .btn:hover {
+            transform: translateY(-2px);
+            box-shadow: 0 5px 15px rgba(30, 136, 229, 0.4);
+        }
+
+        .btn-delete {
+            background: #e74c3c;
+            padding: 8px 16px;
+            font-size: 0.9em;
+        }
+
+        .expense-list, .category-list {
+            margin-top: 30px;
+        }
+
+        .expense-item, .category-item {
+            background: #15202b;
+            padding: 15px;
+            margin-bottom: 10px;
+            border-radius: 8px;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            border-left: 4px solid #1e88e5;
+        }
+
+        .expense-details {
+            flex: 1;
+        }
+
+        .expense-details h4 {
+            color: #e1e8ed;
+            margin-bottom: 5px;
+        }
+
+        .expense-details p {
+            color: #8899a6;
+            font-size: 0.9em;
+        }
+
+        .expense-amount {
+            font-size: 1.3em;
+            font-weight: 700;
+            color: #42a5f5;
+        }
+
+        .summary-cards {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(250px, 1fr));
+            gap: 20px;
+            margin-bottom: 30px;
+        }
+
+        .summary-card {
+            background: linear-gradient(135deg, #0d47a1 0%, #1565c0 100%);
+            color: white;
+            padding: 25px;
+            border-radius: 12px;
+            box-shadow: 0 5px 15px rgba(0,0,0,0.3);
+        }
+
+        .summary-card h3 {
+            font-size: 0.9em;
+            opacity: 0.9;
+            margin-bottom: 10px;
+        }
+
+        .summary-card .amount {
+            font-size: 2em;
+            font-weight: 700;
+        }
+
+        .split-section {
+            background: #15202b;
+            padding: 20px;
+            border-radius: 12px;
+            margin-top: 20px;
+            border: 1px solid #2c3e50;
+        }
+
+        .split-section h3 {
+            color: #42a5f5;
+            margin-bottom: 15px;
+        }
+
+        .split-details {
+            display: grid;
+            grid-template-columns: 1fr 1fr;
+            gap: 15px;
+        }
+
+        .person-share {
+            background: #1a2734;
+            padding: 20px;
+            border-radius: 8px;
+            text-align: center;
+            border: 1px solid #2c3e50;
+        }
+
+        .person-share h4 {
+            color: #e1e8ed;
+            margin-bottom: 10px;
+        }
+
+        .person-share .share-amount {
+            font-size: 1.8em;
+            font-weight: 700;
+            color: #42a5f5;
+        }
+
+        .form-grid {
+            display: grid;
+            grid-template-columns: 1fr 1fr;
+            gap: 20px;
+        }
+
+        @media (max-width: 768px) {
+            .form-grid, .split-details {
+                grid-template-columns: 1fr;
+            }
+        }
+    </style>
+</head>
+<body>
+    <div class="container">
+        <div class="header">
+            <h1>💰 Family Budget Tracker</h1>
+            <p>Manage your monthly budget and split expenses fairly</p>
+        </div>
+
+        <div class="tabs">
+            <button class="tab active" onclick="switchTab('budget')">Monthly Budget</button>
+            <button class="tab" onclick="switchTab('income')">Income & Investments</button>
+            <button class="tab" onclick="switchTab('expenses')">Shared Expenses</button>
+            <button class="tab" onclick="switchTab('fixed')">Fixed Expenses</button>
+            <button class="tab" onclick="switchTab('categories')">Categories</button>
+        </div>
+
+        <!-- Monthly Budget Tab -->
+        <div id="budget-tab" class="tab-content active">
+            <div style="display: flex; justify-content: space-between; align-items: center; margin-bottom: 20px;">
+                <h2 style="color: #e1e8ed;">Monthly Budget Overview</h2>
+                <div>
+                    <button class="btn" onclick="exportMonthlyReport()" style="margin-right: 10px;">📊 Export Report</button>
+                    <button class="btn" onclick="startNewMonth()" style="background: #27ae60;">🔄 Start New Month</button>
+                </div>
+            </div>
+            
+            <div class="summary-cards">
+                <div class="summary-card">
+                    <h3>Total Household Income</h3>
+                    <div class="amount" id="total-income-display">$0</div>
+                </div>
+                <div class="summary-card">
+                    <h3>Total Budget</h3>
+                    <div class="amount" id="total-budget">$0</div>
+                </div>
+                <div class="summary-card">
+                    <h3>Total Spent</h3>
+                    <div class="amount" id="total-spent">$0</div>
+                </div>
+                <div class="summary-card">
+                    <h3>Remaining</h3>
+                    <div class="amount" id="remaining">$0</div>
+                </div>
+            </div>
+
+            <div class="input-group">
+                <label>Set Monthly Budget</label>
+                <input type="number" id="monthly-budget" placeholder="Enter your monthly budget" step="0.01">
+                <button class="btn" onclick="setMonthlyBudget()" style="margin-top: 10px;">Set Budget</button>
+            </div>
+
+            <div id="category-budgets"></div>
+        </div>
+
+        <!-- Income & Investments Tab -->
+        <div id="income-tab" class="tab-content">
+            <h2 style="color: #e1e8ed;">Income & Investment Tracking</h2>
+            
+            <div class="split-section" style="margin-bottom: 30px;">
+                <h3>Monthly Income</h3>
+                <div class="form-grid">
+                    <div class="input-group">
+                        <label>Sheetal's Monthly Income</label>
+                        <input type="number" id="sheetal-income" placeholder="0.00" step="0.01">
+                    </div>
+                    <div class="input-group">
+                        <label>Omkar's Monthly Income</label>
+                        <input type="number" id="husband-income" placeholder="0.00" step="0.01">
+                    </div>
+                </div>
+                <button class="btn" onclick="saveIncomes()" style="margin-top: 10px;">Save Income</button>
+                
+                <div class="summary-cards" style="margin-top: 20px;">
+                    <div class="summary-card" style="background: #27ae60;">
+                        <h3>Total Household Income</h3>
+                        <div class="amount" id="total-household-income">$0.00</div>
+                    </div>
+                    <div class="summary-card" style="background: #3498db;">
+                        <h3>Sheetal's Income Share</h3>
+                        <div class="amount" id="sheetal-income-percent">0%</div>
+                        <p style="margin-top: 10px; opacity: 0.9;">Fair expense share: <span id="sheetal-expense-share">0%</span></p>
+                    </div>
+                    <div class="summary-card" style="background: #9b59b6;">
+                        <h3>Omkar's Income Share</h3>
+                        <div class="amount" id="husband-income-percent">0%</div>
+                        <p style="margin-top: 10px; opacity: 0.9;">Fair expense share: <span id="husband-expense-share">0%</span></p>
+                    </div>
+                </div>
+
+                <div style="background: #1a3a52; padding: 20px; border-radius: 8px; margin-top: 20px; border-left: 4px solid #1e88e5;">
+                    <h4 style="color: #90caf9; margin-bottom: 10px;">💡 Fair Expense Split Explanation</h4>
+                    <p style="color: #90caf9;">Expenses are divided proportionally based on income. This means each person contributes a percentage equal to their income share, making it fair regardless of income differences.</p>
+                    <p style="color: #90caf9; margin-top: 10px;"><strong>Example:</strong> If Sheetal earns 60% of household income, she pays 60% of expenses.</p>
+                </div>
+            </div>
+
+            <div class="split-section">
+                <h3>Add Investment/Savings</h3>
+                <div class="form-grid">
+                    <div class="input-group">
+                        <label>Investment Name</label>
+                        <input type="text" id="investment-name" placeholder="e.g., 401k, Emergency Fund, Stocks">
+                    </div>
+                    <div class="input-group">
+                        <label>Amount</label>
+                        <input type="number" id="investment-amount" placeholder="0.00" step="0.01">
+                    </div>
+                    <div class="input-group">
+                        <label>Type</label>
+                        <select id="investment-type">
+                            <option value="401k/Retirement">401k/Retirement</option>
+                            <option value="Savings">Savings Account</option>
+                            <option value="Stocks">Stocks/ETFs</option>
+                            <option value="Real Estate">Real Estate</option>
+                            <option value="Emergency Fund">Emergency Fund</option>
+                            <option value="Other">Other</option>
+                        </select>
+                    </div>
+                    <div class="input-group">
+                        <label>Owner</label>
+                        <select id="investment-owner">
+                            <option value="Sheetal">Sheetal</option>
+                            <option value="Omkar">Omkar</option>
+                            <option value="Joint">Joint</option>
+                        </select>
+                    </div>
+                    <div class="input-group">
+                        <label>Date</label>
+                        <input type="date" id="investment-date">
+                    </div>
+                </div>
+                <button class="btn" onclick="addInvestment()">Add Investment</button>
+
+                <div class="summary-cards" style="margin-top: 20px;">
+                    <div class="summary-card" style="background: #16a085;">
+                        <h3>Total Investments</h3>
+                        <div class="amount" id="total-investments">$0.00</div>
+                    </div>
+                    <div class="summary-card" style="background: #2980b9;">
+                        <h3>Sheetal's Investments</h3>
+                        <div class="amount" id="sheetal-investments">$0.00</div>
+                    </div>
+                    <div class="summary-card" style="background: #8e44ad;">
+                        <h3>Omkar's Investments</h3>
+                        <div class="amount" id="husband-investments">$0.00</div>
+                    </div>
+                </div>
+
+                <div class="expense-list" id="investment-list"></div>
+            </div>
+        </div>
+
+        <!-- Shared Expenses Tab -->
+        <div id="expenses-tab" class="tab-content">
+            <h2 style="color: #e1e8ed;">Add Shared Expense</h2>
+            
+            <div style="background: #1a3a52; padding: 15px; border-radius: 8px; margin-bottom: 20px; border-left: 4px solid #1e88e5;">
+                <p style="color: #90caf9; margin: 0;"><strong>📊 Current Split Method:</strong> <span id="split-method-display">Income-based proportional split</span></p>
+                <p style="color: #90caf9; margin: 5px 0 0 0; font-size: 0.9em;">Sheetal: <span id="expense-split-sheetal">50%</span> | Omkar: <span id="expense-split-husband">50%</span></p>
+            </div>
+            
+            <div class="form-grid">
+                <div class="input-group">
+                    <label>Expense Name</label>
+                    <input type="text" id="expense-name" placeholder="e.g., Groceries, Utilities">
+                </div>
+                <div class="input-group">
+                    <label>Amount</label>
+                    <input type="number" id="expense-amount" placeholder="0.00" step="0.01">
+                </div>
+                <div class="input-group">
+                    <label>Category</label>
+                    <select id="expense-category">
+                        <option value="">Select Category</option>
+                    </select>
+                </div>
+                <div class="input-group">
+                    <label>Paid By</label>
+                    <select id="paid-by">
+                        <option value="Sheetal">Sheetal</option>
+                        <option value="Omkar">Omkar</option>
+                    </select>
+                </div>
+                <div class="input-group">
+                    <label>Date</label>
+                    <input type="date" id="expense-date">
+                </div>
+            </div>
+
+            <button class="btn" onclick="addExpense()">Add Expense</button>
+
+            <div class="split-section">
+                <h3>Expense Split Summary</h3>
+                <div class="split-details">
+                    <div class="person-share">
+                        <h4>Sheetal's Share</h4>
+                        <div class="share-amount" id="sheetal-share">$0.00</div>
+                        <p style="margin-top: 10px; color: #8899a6;">Paid: <span id="sheetal-paid">$0.00</span></p>
+                        <p style="color: #8899a6;">Balance: <span id="sheetal-balance" style="font-weight: 700;">$0.00</span></p>
+                    </div>
+                    <div class="person-share">
+                        <h4>Omkar's Share</h4>
+                        <div class="share-amount" id="husband-share">$0.00</div>
+                        <p style="margin-top: 10px; color: #8899a6;">Paid: <span id="husband-paid">$0.00</span></p>
+                        <p style="color: #8899a6;">Balance: <span id="husband-balance" style="font-weight: 700;">$0.00</span></p>
+                    </div>
+                </div>
+            </div>
+
+            <div class="expense-list" id="expense-list"></div>
+        </div>
+
+        <!-- Fixed Expenses Tab -->
+        <div id="fixed-tab" class="tab-content">
+            <h2 style="color: #e1e8ed;">Monthly Fixed Expenses</h2>
+            <p style="color: #8899a6; margin-bottom: 20px;">These expenses automatically apply each month until you change them.</p>
+            
+            <div class="form-grid">
+                <div class="input-group">
+                    <label>Expense Name</label>
+                    <input type="text" id="fixed-name" placeholder="e.g., Rent, Mortgage, Insurance">
+                </div>
+                <div class="input-group">
+                    <label>Amount</label>
+                    <input type="number" id="fixed-amount" placeholder="0.00" step="0.01">
+                </div>
+                <div class="input-group">
+                    <label>Category</label>
+                    <select id="fixed-category">
+                        <option value="">Select Category</option>
+                    </select>
+                </div>
+                <div class="input-group">
+                    <label>Paid By</label>
+                    <select id="fixed-paid-by">
+                        <option value="Sheetal">Sheetal</option>
+                        <option value="Omkar">Omkar</option>
+                    </select>
+                </div>
+            </div>
+
+            <button class="btn" onclick="addFixedExpense()">Add Fixed Expense</button>
+
+            <div class="expense-list" id="fixed-expense-list"></div>
+
+            <div class="split-section">
+                <h3>Fixed Expenses Summary</h3>
+                <div class="summary-cards">
+                    <div class="summary-card" style="background: #27ae60;">
+                        <h3>Total Fixed Expenses</h3>
+                        <div class="amount" id="total-fixed">$0.00</div>
+                    </div>
+                    <div class="summary-card" style="background: #e67e22;">
+                        <h3>Your Fixed Share</h3>
+                        <div class="amount" id="fixed-sheetal-share">$0.00</div>
+                    </div>
+                    <div class="summary-card" style="background: #9b59b6;">
+                        <h3>Omkar's Fixed Share</h3>
+                        <div class="amount" id="fixed-husband-share">$0.00</div>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <!-- Categories Tab -->
+        <div id="categories-tab" class="tab-content">
+            <h2 style="color: #e1e8ed;">Manage Categories</h2>
+            
+            <div class="input-group">
+                <label>Category Name</label>
+                <input type="text" id="category-name" placeholder="e.g., Housing, Food, Transportation">
+            </div>
+            <div class="input-group">
+                <label>Budget Amount (Optional)</label>
+                <input type="number" id="category-budget" placeholder="0.00" step="0.01">
+            </div>
+            <button class="btn" onclick="addCategory()">Add Category</button>
+
+            <div class="category-list" id="category-list"></div>
+        </div>
+    </div>
+
+    <script>
+        // Initialize data from localStorage
+        let categories = JSON.parse(localStorage.getItem('categories')) || [
+            {name: 'Housing', budget: 0},
+            {name: 'Food & Groceries', budget: 0},
+            {name: 'Utilities', budget: 0},
+            {name: 'Transportation', budget: 0},
+            {name: 'Entertainment', budget: 0},
+            {name: 'Other', budget: 0}
+        ];
+        let expenses = JSON.parse(localStorage.getItem('expenses')) || [];
+        let fixedExpenses = JSON.parse(localStorage.getItem('fixedExpenses')) || [];
+        let investments = JSON.parse(localStorage.getItem('investments')) || [];
+        let monthlyBudget = parseFloat(localStorage.getItem('monthlyBudget')) || 0;
+        let currentMonth = localStorage.getItem('currentMonth') || getCurrentMonth();
+        let sheetalIncome = parseFloat(localStorage.getItem('sheetalIncome')) || 0;
+        let husbandIncome = parseFloat(localStorage.getItem('husbandIncome')) || 0;
+
+        // Set today's date as default
+        document.getElementById('expense-date').valueAsDate = new Date();
+        document.getElementById('investment-date').valueAsDate = new Date();
+
+        function getCurrentMonth() {
+            const now = new Date();
+            return `${now.getFullYear()}-${String(now.getMonth() + 1).padStart(2, '0')}`;
+        }
+
+        function getIncomeSplit() {
+            const totalIncome = sheetalIncome + husbandIncome;
+            if (totalIncome === 0) {
+                return { sheetalPercent: 0.5, husbandPercent: 0.5 }; // Default 50/50 if no income set
+            }
+            return {
+                sheetalPercent: sheetalIncome / totalIncome,
+                husbandPercent: husbandIncome / totalIncome
+            };
+        }
+
+        function saveIncomes() {
+            const sheetal = parseFloat(document.getElementById('sheetal-income').value) || 0;
+            const husband = parseFloat(document.getElementById('husband-income').value) || 0;
+            
+            if (sheetal >= 0 && husband >= 0) {
+                sheetalIncome = sheetal;
+                husbandIncome = husband;
+                localStorage.setItem('sheetalIncome', sheetalIncome);
+                localStorage.setItem('husbandIncome', husbandIncome);
+                updateIncomeSummary();
+                updateSplitSummary();
+                alert('Income saved successfully! Expenses will now be split proportionally based on income.');
+            }
+        }
+
+        function updateIncomeSummary() {
+            const totalIncome = sheetalIncome + husbandIncome;
+            const split = getIncomeSplit();
+            
+            document.getElementById('sheetal-income').value = sheetalIncome || '';
+            document.getElementById('husband-income').value = husbandIncome || '';
+            document.getElementById('total-household-income').textContent = `$${totalIncome.toFixed(2)}`;
+            document.getElementById('total-income-display').textContent = `$${totalIncome.toFixed(2)}`;
+            
+            const sheetalPercent = (split.sheetalPercent * 100).toFixed(1);
+            const husbandPercent = (split.husbandPercent * 100).toFixed(1);
+            
+            document.getElementById('sheetal-income-percent').textContent = `${sheetalPercent}%`;
+            document.getElementById('husband-income-percent').textContent = `${husbandPercent}%`;
+            document.getElementById('sheetal-expense-share').textContent = `${sheetalPercent}%`;
+            document.getElementById('husband-expense-share').textContent = `${husbandPercent}%`;
+            
+            // Update expense split display
+            document.getElementById('expense-split-sheetal').textContent = `${sheetalPercent}%`;
+            document.getElementById('expense-split-husband').textContent = `${husbandPercent}%`;
+        }
+
+        function addInvestment() {
+            const name = document.getElementById('investment-name').value.trim();
+            const amount = parseFloat(document.getElementById('investment-amount').value);
+            const type = document.getElementById('investment-type').value;
+            const owner = document.getElementById('investment-owner').value;
+            const date = document.getElementById('investment-date').value;
+            
+            if (name && amount && date) {
+                const investment = {
+                    id: Date.now(),
+                    name,
+                    amount,
+                    type,
+                    owner,
+                    date
+                };
+                
+                investments.push(investment);
+                localStorage.setItem('investments', JSON.stringify(investments));
+                
+                // Clear form
+                document.getElementById('investment-name').value = '';
+                document.getElementById('investment-amount').value = '';
+                document.getElementById('investment-date').valueAsDate = new Date();
+                
+                renderInvestments();
+                updateInvestmentSummary();
+            } else {
+                alert('Please fill in all required fields');
+            }
+        }
+
+        function deleteInvestment(id) {
+            if (confirm('Are you sure you want to delete this investment?')) {
+                investments = investments.filter(i => i.id !== id);
+                localStorage.setItem('investments', JSON.stringify(investments));
+                renderInvestments();
+                updateInvestmentSummary();
+            }
+        }
+
+        function renderInvestments() {
+            const list = document.getElementById('investment-list');
+            if (investments.length === 0) {
+                list.innerHTML = '<p style="text-align: center; color: #8899a6; margin-top: 30px;">No investments tracked yet.</p>';
+                return;
+            }
+            
+            list.innerHTML = '<h3 style="margin-top: 30px; margin-bottom: 15px; color: #e1e8ed;">Investment History</h3>' + 
+                investments.sort((a, b) => new Date(b.date) - new Date(a.date)).map(inv => `
+                <div class="expense-item">
+                    <div class="expense-details">
+                        <h4>${inv.name}</h4>
+                        <p>${inv.type} • ${inv.date} • Owner: ${inv.owner}</p>
+                    </div>
+                    <div style="text-align: right;">
+                        <div class="expense-amount" style="color: #27ae60;">$${inv.amount.toFixed(2)}</div>
+                        <button class="btn btn-delete" onclick="deleteInvestment(${inv.id})" style="margin-top: 10px;">Delete</button>
+                    </div>
+                </div>
+            `).join('');
+        }
+
+        function updateInvestmentSummary() {
+            const totalInv = investments.reduce((sum, inv) => sum + inv.amount, 0);
+            const sheetalInv = investments.filter(i => i.owner === 'Sheetal').reduce((sum, inv) => sum + inv.amount, 0);
+            const husbandInv = investments.filter(i => i.owner === 'Omkar').reduce((sum, inv) => sum + inv.amount, 0);
+            const jointInv = investments.filter(i => i.owner === 'Joint').reduce((sum, inv) => sum + inv.amount, 0);
+            
+            document.getElementById('total-investments').textContent = `$${totalInv.toFixed(2)}`;
+            document.getElementById('sheetal-investments').textContent = `$${(sheetalInv + jointInv/2).toFixed(2)}`;
+            document.getElementById('husband-investments').textContent = `$${(husbandInv + jointInv/2).toFixed(2)}`;
+        }
+
+        function checkAndApplyFixedExpenses() {
+            const thisMonth = getCurrentMonth();
+            if (currentMonth !== thisMonth) {
+                // New month detected - apply fixed expenses
+                const split = getIncomeSplit();
+                fixedExpenses.forEach(fixed => {
+                    const expense = {
+                        id: Date.now() + Math.random(),
+                        name: fixed.name + ' (Fixed)',
+                        amount: fixed.amount,
+                        category: fixed.category,
+                        paidBy: fixed.paidBy,
+                        date: thisMonth + '-01',
+                        sheetalShare: fixed.amount * split.sheetalPercent,
+                        husbandShare: fixed.amount * split.husbandPercent,
+                        isFixed: true
+                    };
+                    expenses.push(expense);
+                });
+                currentMonth = thisMonth;
+                localStorage.setItem('currentMonth', currentMonth);
+                localStorage.setItem('expenses', JSON.stringify(expenses));
+            }
+        }
+
+        checkAndApplyFixedExpenses();
+
+        function switchTab(tab) {
+            document.querySelectorAll('.tab').forEach(t => t.classList.remove('active'));
+            document.querySelectorAll('.tab-content').forEach(tc => tc.classList.remove('active'));
+            
+            event.target.classList.add('active');
+            document.getElementById(tab + '-tab').classList.add('active');
+        }
+
+        function setMonthlyBudget() {
+            const budget = parseFloat(document.getElementById('monthly-budget').value);
+            if (budget && budget > 0) {
+                monthlyBudget = budget;
+                localStorage.setItem('monthlyBudget', monthlyBudget);
+                updateBudgetSummary();
+                alert('Monthly budget set successfully!');
+            }
+        }
+
+        function addCategory() {
+            const name = document.getElementById('category-name').value.trim();
+            const budget = parseFloat(document.getElementById('category-budget').value) || 0;
+            
+            if (name) {
+                categories.push({name, budget});
+                localStorage.setItem('categories', JSON.stringify(categories));
+                document.getElementById('category-name').value = '';
+                document.getElementById('category-budget').value = '';
+                renderCategories();
+                updateCategoryDropdown();
+            }
+        }
+
+        function deleteCategory(index) {
+            if (confirm('Are you sure you want to delete this category?')) {
+                categories.splice(index, 1);
+                localStorage.setItem('categories', JSON.stringify(categories));
+                renderCategories();
+                updateCategoryDropdown();
+            }
+        }
+
+        function addExpense() {
+            const name = document.getElementById('expense-name').value.trim();
+            const amount = parseFloat(document.getElementById('expense-amount').value);
+            const category = document.getElementById('expense-category').value;
+            const paidBy = document.getElementById('paid-by').value;
+            const date = document.getElementById('expense-date').value;
+            
+            if (name && amount && category && date) {
+                const split = getIncomeSplit();
+                const expense = {
+                    id: Date.now(),
+                    name,
+                    amount,
+                    category,
+                    paidBy,
+                    date,
+                    sheetalShare: amount * split.sheetalPercent,
+                    husbandShare: amount * split.husbandPercent
+                };
+                
+                expenses.push(expense);
+                localStorage.setItem('expenses', JSON.stringify(expenses));
+                
+                // Clear form
+                document.getElementById('expense-name').value = '';
+                document.getElementById('expense-amount').value = '';
+                document.getElementById('expense-date').valueAsDate = new Date();
+                
+                renderExpenses();
+                updateSplitSummary();
+                updateBudgetSummary();
+            } else {
+                alert('Please fill in all fields');
+            }
+        }
+
+        function deleteExpense(id) {
+            if (confirm('Are you sure you want to delete this expense?')) {
+                expenses = expenses.filter(e => e.id !== id);
+                localStorage.setItem('expenses', JSON.stringify(expenses));
+                renderExpenses();
+                updateSplitSummary();
+                updateBudgetSummary();
+            }
+        }
+
+        function renderCategories() {
+            const list = document.getElementById('category-list');
+            list.innerHTML = categories.map((cat, index) => `
+                <div class="category-item">
+                    <div class="expense-details">
+                        <h4>${cat.name}</h4>
+                        <p>Budget: $${cat.budget.toFixed(2)}</p>
+                    </div>
+                    <button class="btn btn-delete" onclick="deleteCategory(${index})">Delete</button>
+                </div>
+            `).join('');
+        }
+
+        function renderExpenses() {
+            const list = document.getElementById('expense-list');
+            if (expenses.length === 0) {
+                list.innerHTML = '<h3 style="margin-top: 30px; margin-bottom: 15px; color: #e1e8ed;">Recent Expenses</h3><p style="text-align: center; color: #8899a6;">No expenses yet.</p>';
+                return;
+            }
+            list.innerHTML = '<h3 style="margin-top: 30px; margin-bottom: 15px; color: #e1e8ed;">Recent Expenses</h3>' + 
+                expenses.sort((a, b) => new Date(b.date) - new Date(a.date)).map(expense => {
+                    const sheetalShare = expense.sheetalShare || expense.split || (expense.amount / 2);
+                    const husbandShare = expense.husbandShare || expense.split || (expense.amount / 2);
+                    return `
+                    <div class="expense-item">
+                        <div class="expense-details">
+                            <h4>${expense.name}</h4>
+                            <p>${expense.category} • ${expense.date} • Paid by ${expense.paidBy}</p>
+                            <p>Sheetal's share: $${sheetalShare.toFixed(2)} | Omkar's share: $${husbandShare.toFixed(2)}</p>
+                        </div>
+                        <div style="text-align: right;">
+                            <div class="expense-amount">$${expense.amount.toFixed(2)}</div>
+                            <button class="btn btn-delete" onclick="deleteExpense(${expense.id})" style="margin-top: 10px;">Delete</button>
+                        </div>
+                    </div>
+                `;
+                }).join('');
+        }
+
+        function updateCategoryDropdown() {
+            const select = document.getElementById('expense-category');
+            const fixedSelect = document.getElementById('fixed-category');
+            const options = '<option value="">Select Category</option>' +
+                categories.map(cat => `<option value="${cat.name}">${cat.name}</option>`).join('');
+            select.innerHTML = options;
+            fixedSelect.innerHTML = options;
+        }
+
+        function addFixedExpense() {
+            const name = document.getElementById('fixed-name').value.trim();
+            const amount = parseFloat(document.getElementById('fixed-amount').value);
+            const category = document.getElementById('fixed-category').value;
+            const paidBy = document.getElementById('fixed-paid-by').value;
+            
+            if (name && amount && category) {
+                const fixedExpense = {
+                    id: Date.now(),
+                    name,
+                    amount,
+                    category,
+                    paidBy
+                };
+                
+                fixedExpenses.push(fixedExpense);
+                localStorage.setItem('fixedExpenses', JSON.stringify(fixedExpenses));
+                
+                // Clear form
+                document.getElementById('fixed-name').value = '';
+                document.getElementById('fixed-amount').value = '';
+                
+                renderFixedExpenses();
+                updateFixedSummary();
+            } else {
+                alert('Please fill in all fields');
+            }
+        }
+
+        function deleteFixedExpense(id) {
+            if (confirm('Are you sure you want to delete this fixed expense?')) {
+                fixedExpenses = fixedExpenses.filter(e => e.id !== id);
+                localStorage.setItem('fixedExpenses', JSON.stringify(fixedExpenses));
+                renderFixedExpenses();
+                updateFixedSummary();
+            }
+        }
+
+        function renderFixedExpenses() {
+            const list = document.getElementById('fixed-expense-list');
+            if (fixedExpenses.length === 0) {
+                list.innerHTML = '<p style="text-align: center; color: #8899a6; margin-top: 30px;">No fixed expenses yet. Add your recurring monthly expenses above.</p>';
+                return;
+            }
+            
+            const split = getIncomeSplit();
+            list.innerHTML = '<h3 style="margin-top: 30px; margin-bottom: 15px; color: #e1e8ed;">Your Fixed Monthly Expenses</h3>' + 
+                fixedExpenses.map(expense => {
+                    const sheetalShare = expense.amount * split.sheetalPercent;
+                    const husbandShare = expense.amount * split.husbandPercent;
+                    return `
+                    <div class="expense-item">
+                        <div class="expense-details">
+                            <h4>${expense.name}</h4>
+                            <p>${expense.category} • Paid by ${expense.paidBy}</p>
+                            <p>Sheetal's share: $${sheetalShare.toFixed(2)} | Omkar's share: $${husbandShare.toFixed(2)}</p>
+                        </div>
+                        <div style="text-align: right;">
+                            <div class="expense-amount">$${expense.amount.toFixed(2)}</div>
+                            <button class="btn btn-delete" onclick="deleteFixedExpense(${expense.id})" style="margin-top: 10px;">Delete</button>
+                        </div>
+                    </div>
+                `;
+                }).join('');
+        }
+
+        function updateFixedSummary() {
+            const totalFixed = fixedExpenses.reduce((sum, exp) => sum + exp.amount, 0);
+            const halfShare = totalFixed / 2;
+            
+            document.getElementById('total-fixed').textContent = `$${totalFixed.toFixed(2)}`;
+            document.getElementById('fixed-sheetal-share').textContent = `$${halfShare.toFixed(2)}`;
+            document.getElementById('fixed-husband-share').textContent = `$${halfShare.toFixed(2)}`;
+        }
+
+        function exportMonthlyReport() {
+            const totalExpenses = expenses.reduce((sum, exp) => sum + exp.amount, 0);
+            const totalFixed = fixedExpenses.reduce((sum, exp) => sum + exp.amount, 0);
+            const sheetalPaid = expenses.filter(e => e.paidBy === 'Sheetal').reduce((sum, exp) => sum + exp.amount, 0);
+            const husbandPaid = expenses.filter(e => e.paidBy === 'Husband').reduce((sum, exp) => sum + exp.amount, 0);
+            const sheetalShare = expenses.reduce((sum, exp) => sum + (exp.sheetalShare || exp.split || (exp.amount / 2)), 0);
+            const husbandShare = expenses.reduce((sum, exp) => sum + (exp.husbandShare || exp.split || (exp.amount / 2)), 0);
+            const split = getIncomeSplit();
+            
+            // Create CSV content
+            let csv = 'MONTHLY BUDGET REPORT\n';
+            csv += `Report Date: ${new Date().toLocaleDateString()}\n`;
+            csv += `Month: ${currentMonth}\n\n`;
+            
+            csv += 'INCOME INFORMATION\n';
+            csv += `Sheetal Income,$${sheetalIncome.toFixed(2)},${(split.sheetalPercent * 100).toFixed(1)}%\n`;
+            csv += `Omkar Income,$${husbandIncome.toFixed(2)},${(split.husbandPercent * 100).toFixed(1)}%\n`;
+            csv += `Total Household Income,$${(sheetalIncome + husbandIncome).toFixed(2)}\n\n`;
+            
+            csv += 'BUDGET SUMMARY\n';
+            csv += `Monthly Budget,$${monthlyBudget.toFixed(2)}\n`;
+            csv += `Total Spent,$${totalExpenses.toFixed(2)}\n`;
+            csv += `Remaining,$${(monthlyBudget - totalExpenses).toFixed(2)}\n\n`;
+            
+            csv += 'EXPENSE SPLIT (Income-Based)\n';
+            csv += `Sheetal Share (${(split.sheetalPercent * 100).toFixed(1)}%),$${sheetalShare.toFixed(2)}\n`;
+            csv += `Sheetal Paid,$${sheetalPaid.toFixed(2)}\n`;
+            csv += `Sheetal Balance,$${(sheetalPaid - sheetalShare).toFixed(2)}\n`;
+            csv += `Omkar Share (${(split.husbandPercent * 100).toFixed(1)}%),$${husbandShare.toFixed(2)}\n`;
+            csv += `Omkar Paid,$${husbandPaid.toFixed(2)}\n`;
+            csv += `Omkar Balance,$${(husbandPaid - husbandShare).toFixed(2)}\n\n`;
+            
+            csv += 'INVESTMENT SUMMARY\n';
+            const totalInv = investments.reduce((sum, inv) => sum + inv.amount, 0);
+            const sheetalInv = investments.filter(i => i.owner === 'Sheetal').reduce((sum, inv) => sum + inv.amount, 0);
+            const husbandInv = investments.filter(i => i.owner === 'Omkar').reduce((sum, inv) => sum + inv.amount, 0);
+            const jointInv = investments.filter(i => i.owner === 'Joint').reduce((sum, inv) => sum + inv.amount, 0);
+            csv += `Total Investments,$${totalInv.toFixed(2)}\n`;
+            csv += `Sheetal Investments,$${(sheetalInv + jointInv/2).toFixed(2)}\n`;
+            csv += `Omkar Investments,$${(husbandInv + jointInv/2).toFixed(2)}\n\n`;
+            
+            csv += 'INVESTMENT DETAILS\n';
+            csv += 'Date,Name,Amount,Type,Owner\n';
+            investments.forEach(inv => {
+                csv += `${inv.date},${inv.name},$${inv.amount.toFixed(2)},${inv.type},${inv.owner}\n`;
+            });
+            
+            csv += '\nFIXED EXPENSES\n';
+            csv += 'Name,Amount,Category,Paid By,Sheetal Share,Husband Share\n';
+            fixedExpenses.forEach(exp => {
+                csv += `${exp.name},$${exp.amount.toFixed(2)},${exp.category},${exp.paidBy},$${(exp.amount * split.sheetalPercent).toFixed(2)},$${(exp.amount * split.husbandPercent).toFixed(2)}\n`;
+            });
+            
+            csv += '\nALL EXPENSES\n';
+            csv += 'Date,Name,Amount,Category,Paid By,Sheetal Share,Husband Share\n';
+            expenses.forEach(exp => {
+                const sShare = exp.sheetalShare || exp.split || (exp.amount / 2);
+                const hShare = exp.husbandShare || exp.split || (exp.amount / 2);
+                csv += `${exp.date},${exp.name},$${exp.amount.toFixed(2)},${exp.category},${exp.paidBy},$${sShare.toFixed(2)},$${hShare.toFixed(2)}\n`;
+            });
+            
+            csv += '\nCATEGORY BREAKDOWN\n';
+            csv += 'Category,Total Spent\n';
+            categories.forEach(cat => {
+                const catTotal = expenses.filter(e => e.category === cat.name).reduce((sum, e) => sum + e.amount, 0);
+                csv += `${cat.name},$${catTotal.toFixed(2)}\n`;
+            });
+            
+            // Download CSV
+            const blob = new Blob([csv], { type: 'text/csv' });
+            const url = window.URL.createObjectURL(blob);
+            const a = document.createElement('a');
+            a.href = url;
+            a.download = `budget-report-${currentMonth}.csv`;
+            a.click();
+            window.URL.revokeObjectURL(url);
+            
+            alert('Monthly report exported successfully!');
+        }
+
+        function startNewMonth() {
+            if (confirm('Are you sure you want to start a new month? This will:\n\n1. Archive current expenses\n2. Apply fixed expenses for the new month\n3. Reset variable expenses\n\nYour fixed expenses will remain and automatically apply.')) {
+                // Export current month before clearing
+                exportMonthlyReport();
+                
+                // Clear variable expenses
+                expenses = [];
+                
+                // Update to new month
+                currentMonth = getCurrentMonth();
+                localStorage.setItem('currentMonth', currentMonth);
+                
+                // Apply fixed expenses for new month
+                const split = getIncomeSplit();
+                fixedExpenses.forEach(fixed => {
+                    const expense = {
+                        id: Date.now() + Math.random(),
+                        name: fixed.name + ' (Fixed)',
+                        amount: fixed.amount,
+                        category: fixed.category,
+                        paidBy: fixed.paidBy,
+                        date: currentMonth + '-01',
+                        sheetalShare: fixed.amount * split.sheetalPercent,
+                        husbandShare: fixed.amount * split.husbandPercent,
+                        isFixed: true
+                    };
+                    expenses.push(expense);
+                });
+                
+                localStorage.setItem('expenses', JSON.stringify(expenses));
+                
+                renderExpenses();
+                updateSplitSummary();
+                updateBudgetSummary();
+                
+                alert('New month started! Your fixed expenses have been applied automatically.');
+            }
+        }
+
+        function updateSplitSummary() {
+            const totalExpenses = expenses.reduce((sum, exp) => sum + exp.amount, 0);
+            const sheetalPaid = expenses.filter(e => e.paidBy === 'Sheetal').reduce((sum, exp) => sum + exp.amount, 0);
+            const husbandPaid = expenses.filter(e => e.paidBy === 'Husband').reduce((sum, exp) => sum + exp.amount, 0);
+            
+            // Calculate fair shares based on income
+            const sheetalShare = expenses.reduce((sum, exp) => sum + (exp.sheetalShare || exp.split || (exp.amount / 2)), 0);
+            const husbandShare = expenses.reduce((sum, exp) => sum + (exp.husbandShare || exp.split || (exp.amount / 2)), 0);
+            
+            const sheetalBalance = sheetalPaid - sheetalShare;
+            const husbandBalance = husbandPaid - husbandShare;
+            
+            document.getElementById('sheetal-share').textContent = `$${sheetalShare.toFixed(2)}`;
+            document.getElementById('husband-share').textContent = `$${husbandShare.toFixed(2)}`;
+            document.getElementById('sheetal-paid').textContent = `$${sheetalPaid.toFixed(2)}`;
+            document.getElementById('husband-paid').textContent = `$${husbandPaid.toFixed(2)}`;
+            
+            const sheetalBalanceEl = document.getElementById('sheetal-balance');
+            const husbandBalanceEl = document.getElementById('husband-balance');
+            
+            sheetalBalanceEl.textContent = `$${Math.abs(sheetalBalance).toFixed(2)}`;
+            husbandBalanceEl.textContent = `$${Math.abs(husbandBalance).toFixed(2)}`;
+            
+            if (sheetalBalance > 0) {
+                sheetalBalanceEl.style.color = '#27ae60';
+                sheetalBalanceEl.textContent = '+' + sheetalBalanceEl.textContent + ' (Omkar owes you)';
+            } else if (sheetalBalance < 0) {
+                sheetalBalanceEl.style.color = '#e74c3c';
+                sheetalBalanceEl.textContent = '-' + sheetalBalanceEl.textContent + ' (you owe Omkar)';
+            } else {
+                sheetalBalanceEl.style.color = '#27ae60';
+                sheetalBalanceEl.textContent = 'Even';
+            }
+            
+            if (husbandBalance > 0) {
+                husbandBalanceEl.style.color = '#27ae60';
+                husbandBalanceEl.textContent = '+' + husbandBalanceEl.textContent + ' (Sheetal owes)';
+            } else if (husbandBalance < 0) {
+                husbandBalanceEl.style.color = '#e74c3c';
+                husbandBalanceEl.textContent = '-' + husbandBalanceEl.textContent + ' (owes Sheetal)';
+            } else {
+                husbandBalanceEl.style.color = '#27ae60';
+                husbandBalanceEl.textContent = 'Even';
+            }
+        }
+
+        function updateBudgetSummary() {
+            const totalSpent = expenses.reduce((sum, exp) => sum + exp.amount, 0);
+            const remaining = monthlyBudget - totalSpent;
+            
+            document.getElementById('total-budget').textContent = `$${monthlyBudget.toFixed(2)}`;
+            document.getElementById('total-spent').textContent = `$${totalSpent.toFixed(2)}`;
+            document.getElementById('remaining').textContent = `$${remaining.toFixed(2)}`;
+            
+            const remainingEl = document.getElementById('remaining');
+            if (remaining < 0) {
+                remainingEl.style.color = '#e74c3c';
+            } else {
+                remainingEl.style.color = '#27ae60';
+            }
+        }
+
+        // Initialize
+        renderCategories();
+        renderExpenses();
+        renderFixedExpenses();
+        renderInvestments();
+        updateCategoryDropdown();
+        updateSplitSummary();
+        updateBudgetSummary();
+        updateFixedSummary();
+        updateIncomeSummary();
+        updateInvestmentSummary();
+    </script>
+</body>
+</html>
